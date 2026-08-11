@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SOC Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="{{ url_for('static', filename='js/vendor/chart.umd.js') }}"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">🛡️ SOC Dashboard</div>
+  <div class="topbar-actions">
+    <span id="conn-status" class="conn-status">●</span>
+    <span id="last-updated">Loading...</span>
+    <button id="refresh-btn">⟳ Refresh</button>
+    <button id="ingest-btn">Re-ingest Logs</button>
+  </div>
+</header>
+
+<main class="dashboard">
+
+  <div id="error-banner" class="error-banner hidden"></div>
+
+  <section class="cards">
+    <div class="card">
+      <div class="card-label">Total Alerts</div>
+      <div class="card-value" id="stat-total">-</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Open Alerts</div>
+      <div class="card-value" id="stat-open">-</div>
+    </div>
+    <div class="card severity-critical">
+      <div class="card-label">Critical</div>
+      <div class="card-value" id="stat-critical">-</div>
+    </div>
+    <div class="card severity-high">
+      <div class="card-label">High</div>
+      <div class="card-value" id="stat-high">-</div>
+    </div>
+  </section>
+
+  <section class="charts">
+    <div class="chart-box">
+      <h3>Alerts Over Time</h3>
+      <canvas id="chart-timeline"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Severity Breakdown</h3>
+      <canvas id="chart-severity"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Top Event Types</h3>
+      <canvas id="chart-types"></canvas>
+    </div>
+    <div class="chart-box">
+      <h3>Top Source IPs</h3>
+      <canvas id="chart-ips"></canvas>
+    </div>
+  </section>
+
+  <section class="table-section">
+    <div class="table-header">
+      <h3>Recent Alerts <span class="hint">(click a row to investigate)</span></h3>
+      <div class="filters">
+        <input type="text" id="search-box" placeholder="Search by ID, IP, user, event...">
+        <select id="sort-by">
+          <option value="time">Sort: Newest First</option>
+          <option value="edited">Sort: Recently Edited</option>
+        </select>
+        <select id="filter-severity">
+          <option value="">All Severities</option>
+          <option value="critical">Critical</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+    </div>
+    <table id="events-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Event</th>
+          <th>Severity</th>
+          <th>Source IP</th>
+          <th>Dest IP</th>
+          <th>User</th>
+          <th>Country</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="events-tbody"></tbody>
+    </table>
+  </section>
+
+</main>
+
+<!-- Investigation panel: opens when you click an alert row -->
+<div id="investigate-overlay" class="overlay hidden">
+  <div class="investigate-panel">
+    <div class="investigate-header">
+      <h3>Investigate Alert #<span id="inv-id"></span></h3>
+      <button id="inv-close">✕</button>
+    </div>
+
+    <div class="investigate-body">
+      <div class="inv-grid">
+        <label>Event Type
+          <input type="text" id="inv-event_type">
+        </label>
+        <label>Severity
+          <select id="inv-severity">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+          </select>
+        </label>
+        <label>Status
+          <select id="inv-status">
+            <option value="open">Open</option>
+            <option value="investigating">Investigating</option>
+            <option value="resolved">Resolved</option>
+          </select>
+        </label>
+        <label>Source IP
+          <input type="text" id="inv-src_ip">
+        </label>
+        <label>Destination IP
+          <input type="text" id="inv-dst_ip">
+        </label>
+        <label>User
+          <input type="text" id="inv-user">
+        </label>
+        <label>Country
+          <input type="text" id="inv-country">
+        </label>
+        <label>Timestamp
+          <input type="text" id="inv-timestamp" disabled>
+        </label>
+      </div>
+
+      <label class="notes-label">Investigation Notes
+        <textarea id="inv-notes" rows="5" placeholder="Write your findings here: what you checked, what you concluded, next steps..."></textarea>
+      </label>
+
+      <div id="inv-related-box">
+        <h4>Other alerts from this Source IP</h4>
+        <table id="inv-related-table">
+          <thead><tr><th>Time</th><th>Event</th><th>Severity</th></tr></thead>
+          <tbody id="inv-related-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="investigate-footer">
+      <span id="inv-save-status"></span>
+      <button id="inv-save">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
